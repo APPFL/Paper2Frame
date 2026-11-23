@@ -1,0 +1,150 @@
+diff --git a/codes/1_planning.py b/codes/1_planning.py
+index 30fc5f8..0ae60a3 100644
+--- a/codes/1_planning.py
++++ b/codes/1_planning.py
+@@ -1,4 +1,8 @@
+-from openai import OpenAI
++import os as _paper2frame_os
++if _paper2frame_os.environ.get("PAPER2CODE_PROVIDER") == "anthropic":  # Paper2Frame: Claude via claude_compat.py
++    from claude_compat import OpenAI
++else:
++    from openai import OpenAI
+ import json
+ from tqdm import tqdm
+ import argparse
+diff --git a/codes/2_analyzing.py b/codes/2_analyzing.py
+index 9ffc076..43973d6 100644
+--- a/codes/2_analyzing.py
++++ b/codes/2_analyzing.py
+@@ -1,4 +1,8 @@
+-from openai import OpenAI
++import os as _paper2frame_os
++if _paper2frame_os.environ.get("PAPER2CODE_PROVIDER") == "anthropic":  # Paper2Frame: Claude via claude_compat.py
++    from claude_compat import OpenAI
++else:
++    from openai import OpenAI
+ import json
+ import os
+ from tqdm import tqdm
+@@ -186,7 +190,7 @@ for todo_file_name in tqdm(todo_file_lst):
+     total_accumulated_cost = temp_total_accumulated_cost
+ 
+     # save
+-    with open(f'{artifact_output_dir}/{todo_file_name}_simple_analysis.txt', 'w') as f:
++    with open(f'{artifact_output_dir}/{todo_file_name.replace("/", "_")}_simple_analysis.txt', 'w') as f:  # Paper2Frame: as for the json files below
+         f.write(completion_json['choices'][0]['message']['content'])
+ 
+ 
+diff --git a/codes/3_coding.py b/codes/3_coding.py
+index b266d16..924c1d9 100644
+--- a/codes/3_coding.py
++++ b/codes/3_coding.py
+@@ -1,4 +1,8 @@
+-from openai import OpenAI
++import os as _paper2frame_os
++if _paper2frame_os.environ.get("PAPER2CODE_PROVIDER") == "anthropic":  # Paper2Frame: Claude via claude_compat.py
++    from claude_compat import OpenAI
++else:
++    from openai import OpenAI
+ import json
+ import os
+ from tqdm import tqdm
+diff --git a/codes/claude_compat.py b/codes/claude_compat.py
+new file mode 100644
+index 0000000..71afa95
+--- /dev/null
++++ b/codes/claude_compat.py
+@@ -0,0 +1,73 @@
++"""Paper2Frame (2026-10-11): Claude through the Anthropic Messages API for Paper2Code, which only has an OpenAI client.
++
++`OpenAI` here offers the one call Paper2Code makes, `client.chat.completions.create(model=..., messages=...)`, and
++returns what it reads from the answer (`choices[0].message.content`, `model_dump_json()` with `usage`). The request
++carries Paper2Code's own messages and nothing else: no prompt caching, no sampling or reasoning settings (the relay
++in front of the API sets the same model settings for every system). The client takes ANTHROPIC_API_KEY and
++ANTHROPIC_BASE_URL from the environment; answers are streamed so that long ones do not time out.
++"""
++import json
++
++import anthropic
++
++
++class _Obj:
++    def __init__(self, **kw):
++        self.__dict__.update(kw)
++
++
++def _text(content):
++    if isinstance(content, str):
++        return content
++    return "".join(part.get("text", "") for part in content or [] if isinstance(part, dict))
++
++
++class _Completion:
++    def __init__(self, data):
++        self._data = data
++        choice = data["choices"][0]
++        self.choices = [_Obj(index=0, finish_reason=choice["finish_reason"],
++                             message=_Obj(role="assistant", content=choice["message"]["content"]))]
++        self.usage = _Obj(**data["usage"])
++        self.model = data["model"]
++
++    def model_dump_json(self, **_):
++        return json.dumps(self._data)
++
++    def model_dump(self, **_):
++        return json.loads(json.dumps(self._data))
++
++
++class _Completions:
++    def create(self, model, messages, **_):
++        system = "\n\n".join(_text(m["content"]) for m in messages if m["role"] == "system")
++        turns = []
++        for m in messages:
++            if m["role"] == "system":
++                continue
++            role = "assistant" if m["role"] == "assistant" else "user"
++            if turns and turns[-1]["role"] == role:
++                turns[-1]["content"] += "\n\n" + _text(m["content"])
++            else:
++                turns.append({"role": role, "content": _text(m["content"])})
++        request = dict(model=model, max_tokens=16000, messages=turns)
++        if system:
++            request["system"] = system
++        with anthropic.Anthropic().messages.stream(**request) as stream:
++            final = stream.get_final_message()
++        text = "".join(block.text for block in final.content if block.type == "text")
++        u = final.usage
++        read, write = u.cache_read_input_tokens or 0, u.cache_creation_input_tokens or 0
++        prompt = (u.input_tokens or 0) + read + write
++        return _Completion({
++            "id": final.id, "object": "chat.completion", "model": final.model,
++            "choices": [{"index": 0, "message": {"role": "assistant", "content": text},
++                         "finish_reason": "length" if final.stop_reason == "max_tokens" else "stop"}],
++            "usage": {"prompt_tokens": prompt, "completion_tokens": u.output_tokens or 0,
++                      "total_tokens": prompt + (u.output_tokens or 0),
++                      "prompt_tokens_details": {"cached_tokens": read}}})
++
++
++class OpenAI:
++    def __init__(self, *_, **__):
++        self.chat = _Obj(completions=_Completions())
+diff --git a/codes/utils.py b/codes/utils.py
+index 09a95e6..4b822a2 100644
+--- a/codes/utils.py
++++ b/codes/utils.py
+@@ -239,13 +239,13 @@ def cal_cost(response_json, model_name):
+     
+     prompt_tokens = response_json["usage"]["prompt_tokens"]
+     completion_tokens = response_json["usage"]["completion_tokens"]
+-    cached_tokens = response_json["usage"]["prompt_tokens_details"].get("cached_tokens", 0)
++    cached_tokens = (response_json["usage"].get("prompt_tokens_details") or {}).get("cached_tokens", 0) or 0  # Paper2Frame: servers may omit details
+ 
+     # input token = (prompt_tokens - cached_tokens)
+     actual_input_tokens = prompt_tokens - cached_tokens
+     output_tokens = completion_tokens
+ 
+-    cost_info = model_cost[model_name]
++    cost_info = model_cost.get(model_name, {"input": 0.0, "cached_input": 0.0, "output": 0.0})  # Paper2Frame: local models
+ 
+     input_cost = (actual_input_tokens / 1_000_000) * cost_info['input']
+     cached_input_cost = (cached_tokens / 1_000_000) * cost_info['cached_input']

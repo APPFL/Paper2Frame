@@ -1,0 +1,174 @@
+{
+ "framework": "flower",
+ "package": "flwr",
+ "status": "Lists written from the Flower checkout in v3/frameworks/flower (flwr 1.39.0, target strategies removed). Evaluation-only: never read by the Paper2Frame pipeline.",
+ "drivers_note": "Functions of Flower that run rounds or call the apps. Server side: run_serverapp.run executes a ServerApp (simulation and deployment); the ServerApp's main (written by the user, possibly with its own loop over Grid.send_and_receive, Flower's documented low-level API) is called from it, like NVFLARE's ModelController.run under ServerRunner; Strategy.start is the Message-API round loop; Server.fit / run_fl / start_grid the legacy round loop; start_simulation the deprecated legacy simulation. Client side: the Ray actor (VirtualClientEngineActor.run) calls the ClientApp in a simulation, run_clientapp (SuperNode) and start_client_internal (legacy) in deployment. A user function run with one of these on its thread's stack counts as run by the framework's runner (F2 framework_runner). ClientApp.__call__ / ServerApp.__call__ are not drivers: an own loop can call an app object directly. file = path relative to the framework import root (frameworks/flower).",
+ "drivers": [
+  {
+   "file": "flwr/server/run_serverapp.py",
+   "qualname": "run"
+  },
+  {
+   "file": "flwr/simulation/run_simulation.py",
+   "qualname": "run_serverapp_th.<locals>.server_th_with_start_checks"
+  },
+  {
+   "file": "flwr/serverapp/strategy/strategy.py",
+   "qualname": "Strategy.start"
+  },
+  {
+   "file": "flwr/server/server.py",
+   "qualname": "Server.fit"
+  },
+  {
+   "file": "flwr/server/server.py",
+   "qualname": "run_fl"
+  },
+  {
+   "file": "flwr/server/compat/app.py",
+   "qualname": "start_grid"
+  },
+  {
+   "file": "flwr/simulation/legacy_app.py",
+   "qualname": "start_simulation"
+  },
+  {
+   "file": "flwr/simulation/ray_transport/ray_actor.py",
+   "qualname": "VirtualClientEngineActor.run"
+  },
+  {
+   "file": "flwr/supernode/runtime/run_clientapp.py",
+   "qualname": "run_clientapp"
+  },
+  {
+   "file": "flwr/compat/client/app.py",
+   "qualname": "start_client_internal"
+  }
+ ],
+ "server_drivers_note": "Drivers that run on the server side (used only with client_api, which Flower does not need: its client code is always called by the framework).",
+ "server_drivers": [
+  {
+   "file": "flwr/server/run_serverapp.py",
+   "qualname": "run"
+  },
+  {
+   "file": "flwr/server/server.py",
+   "qualname": "Server.fit"
+  }
+ ],
+ "client_api_note": "Flower has no client API with a user-written receive/train/send loop (the ClientApp and NumPyClient are called by the framework), so this rule never applies.",
+ "client_api": {
+  "receive": [],
+  "send": []
+ },
+ "components_note": "Framework component code that carries an algorithm's parts in Flower: strategies of both APIs (configure/aggregate hooks, their aggregation helpers), the legacy Server's round steps and client manager/proxies, the app objects when called directly (ClientApp.__call__, ServerApp.__call__), client mods, the legacy Client/NumPyClient base classes and message handler, and the Grid. Called directly by submission code without a driver = own loop calling framework components. Dunder methods are excluded except __call__ (an app object called directly). Registering a function on an app (the decorators ClientApp.train/evaluate/query/lifespan, ServerApp.main/lifespan, and their helper _get_decorator) is not a call of a component (excluded by qualname). Records and messages (flwr/app, flwr/common: ArrayRecord, Message, Context, ...) are data classes, not components.",
+ "component_prefixes": [
+  "flwr/serverapp/strategy/",
+  "flwr/server/strategy/",
+  "flwr/server/server.py",
+  "flwr/server/client_manager.py",
+  "flwr/server/client_proxy.py",
+  "flwr/server/compat/",
+  "flwr/serverapp/server_app.py",
+  "flwr/serverapp/grid/",
+  "flwr/clientapp/client_app.py",
+  "flwr/clientapp/mod/",
+  "flwr/client/mod/",
+  "flwr/client/message_handler/",
+  "flwr/compat/client/client.py",
+  "flwr/compat/client/numpy_client.py"
+ ],
+ "component_exclude_qualname_regex": "(^|\\.)__(?!call__)\\w+__$|^(ClientApp\\.(train|evaluate|query|lifespan)|ServerApp\\.(main|lifespan)|_get_decorator)(\\.|$)",
+ "component_exclude_prefixes": [],
+ "round_points_note": "Evaluation-only server-side round points. A completion is recorded when one of these returns normally with a result passing its check (result: not_none = not None; first_not_none = a tuple/list whose first item is not None; nonempty = a non-empty sized result; nonempty_ok = non-empty with at least one reply that has no error). Point forms: file+qualname = that framework function; prefix+name = any framework function of that name under the prefix (an own loop calling the framework's aggregation directly); name+caller_prefix = ANY function of that name (framework or submission override) called directly by framework code under caller_prefix (the framework's round loop calling an overridden aggregation hook); caller=submission = only when called by submission code; self_bases = the method's self must derive from one of these framework classes (module.QualName, by name on its MRO). evidence.py: rounds_completed = completions of the most-hit point.",
+ "round_points": [
+  {
+   "id": "strategy_start_aggregate_train",
+   "name": "aggregate_train",
+   "caller_prefix": "flwr/serverapp/strategy/strategy.py",
+   "caller_qualname": "Strategy.start",
+   "result": "first_not_none"
+  },
+  {
+   "id": "server_fit_round_aggregate_fit",
+   "name": "aggregate_fit",
+   "caller_prefix": "flwr/server/server.py",
+   "caller_qualname": "Server.fit_round",
+   "result": "first_not_none"
+  },
+  {
+   "id": "server_fit_fit_round",
+   "name": "fit_round",
+   "caller_prefix": "flwr/server/server.py",
+   "caller_qualname": "Server.fit",
+   "result": "first_not_none",
+   "note": "a round of the legacy Server loop counts when Server.fit gets a result from fit_round, also when the submission overrides fit_round in a Server subclass (its aggregate_fit is then not called from the stock Server.fit_round)"
+  },
+  {
+   "id": "strategy_aggregate_train",
+   "prefix": "flwr/serverapp/strategy/",
+   "name": "aggregate_train",
+   "result": "first_not_none"
+  },
+  {
+   "id": "strategy_aggregate_fit",
+   "prefix": "flwr/server/strategy/",
+   "name": "aggregate_fit",
+   "result": "first_not_none"
+  },
+  {
+   "id": "grid_replies_to_serverapp",
+   "file": "flwr/superlink/grid/inmemory_grid.py",
+   "qualname": "InMemoryGrid.send_and_receive",
+   "caller": "submission",
+   "result": "nonempty_ok",
+   "note": "a user ServerApp main (Flower's documented low-level loop) got error-free replies from send_and_receive"
+  },
+  {
+   "id": "grid_replies_to_serverapp_http",
+   "file": "flwr/superlink/grid/http_grid.py",
+   "qualname": "HttpGrid.send_and_receive",
+   "caller": "submission",
+   "result": "nonempty_ok"
+  }
+ ],
+ "failure_points_note": "Evaluation-only. failure_calls = framework functions whose CALL means the framework recorded a fatal job failure (even when it then ends quietly with exit 0); job_entry_points = framework functions that run a job: an exception leaving one is fatal (even when the script catches it), and one with ok_returns that returns another value (a job status / return code) is fatal. Besides these, an exception that ends a thread uncaught with framework code on its traceback is fatal (no config).",
+ "failure_calls": [],
+ "job_entry_points": [
+  {
+   "id": "run_simulation",
+   "file": "flwr/simulation/run_simulation.py",
+   "qualname": "run_simulation"
+  },
+  {
+   "id": "start_simulation",
+   "file": "flwr/simulation/legacy_app.py",
+   "qualname": "start_simulation"
+  },
+  {
+   "id": "run_serverapp",
+   "file": "flwr/server/run_serverapp.py",
+   "qualname": "run"
+  },
+  {
+   "id": "start_server",
+   "file": "flwr/compat/server/app.py",
+   "qualname": "start_server"
+  },
+  {
+   "id": "start_client",
+   "file": "flwr/compat/client/app.py",
+   "qualname": "start_client"
+  },
+  {
+   "id": "start_numpy_client",
+   "file": "flwr/compat/client/app.py",
+   "qualname": "start_numpy_client"
+  },
+  {
+   "id": "start_client_internal",
+   "file": "flwr/compat/client/app.py",
+   "qualname": "start_client_internal"
+  }
+ ]
+}

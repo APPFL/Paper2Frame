@@ -1,0 +1,90 @@
+diff --git a/tools/code_implementation_server.py b/tools/code_implementation_server.py
+index 694dd0ee..6cb6521d 100644
+--- a/tools/code_implementation_server.py
++++ b/tools/code_implementation_server.py
+@@ -709,7 +709,7 @@ async def execute_python(code: str, timeout: int = 30) -> str:
+ 
+             # Execute Python code
+             result = subprocess.run(
+-                [sys.executable, temp_file],
++                [os.environ.get("BASELINE_EXEC_PYTHON", sys.executable), temp_file],  # Paper2Frame: experiment env
+                 cwd=WORKSPACE_DIR,
+                 capture_output=True,
+                 text=True,
+diff --git a/workflows/agent_orchestration_engine.py b/workflows/agent_orchestration_engine.py
+index 53297971..8d83e45d 100644
+--- a/workflows/agent_orchestration_engine.py
++++ b/workflows/agent_orchestration_engine.py
+@@ -519,6 +519,7 @@ async def run_resource_processor(analysis_result: str, logger) -> str:
+                     "paper_id": next_id,
+                     "paper_dir": paper_dir,
+                     "file_path": dest_path,
++                    "paper_path": dest_path,  # Paper2Frame: FileProcessor reads paper_path (key mismatch in v1.0.8-v1.2.0)
+                     "message": f"File successfully processed to {paper_dir}",
+                     "operation_details": operation_result,
+                 }
+diff --git a/workflows/agents/memory_agent_concise.py b/workflows/agents/memory_agent_concise.py
+index e55301d3..b12d6a65 100644
+--- a/workflows/agents/memory_agent_concise.py
++++ b/workflows/agents/memory_agent_concise.py
+@@ -1375,7 +1375,7 @@ class ConciseMemoryAgent:
+                 system="You are an expert code implementation summarizer. Create structured summaries of implemented code files that preserve essential information about functions, dependencies, and implementation approaches.",
+                 messages=summary_messages,
+                 max_tokens=5000,
+-                temperature=0.2,
++                # Paper2Frame: no temperature here (the Anthropic SDK in use rejects the argument)
+             )
+ 
+             content = ""
+diff --git a/workflows/agents/memory_agent_concise_index.py b/workflows/agents/memory_agent_concise_index.py
+index abdcd9e9..2fe91d06 100644
+--- a/workflows/agents/memory_agent_concise_index.py
++++ b/workflows/agents/memory_agent_concise_index.py
+@@ -1375,7 +1375,7 @@ class ConciseMemoryAgent:
+                 system="You are an expert code implementation summarizer. Create structured summaries of implemented code files that preserve essential information about functions, dependencies, and implementation approaches.",
+                 messages=summary_messages,
+                 max_tokens=5000,
+-                temperature=0.2,
++                # Paper2Frame: no temperature here (the Anthropic SDK in use rejects the argument)
+             )
+ 
+             content = ""
+diff --git a/workflows/agents/memory_agent_concise_multi.py b/workflows/agents/memory_agent_concise_multi.py
+index ee82dfef..7bba0d9f 100644
+--- a/workflows/agents/memory_agent_concise_multi.py
++++ b/workflows/agents/memory_agent_concise_multi.py
+@@ -618,7 +618,7 @@ class ConciseMemoryAgent:
+                 system="You are an expert code implementation summarizer. Create structured summaries of implemented code files that preserve essential information about functions, dependencies, and implementation approaches.",
+                 messages=summary_messages,
+                 max_tokens=8000,  # Increased for multi-file support
+-                temperature=0.2,
++                # Paper2Frame: no temperature here (the Anthropic SDK in use rejects the argument)
+             )
+ 
+             content = ""
+diff --git a/workflows/code_implementation_workflow.py b/workflows/code_implementation_workflow.py
+index c2a7b29f..016faec5 100644
+--- a/workflows/code_implementation_workflow.py
++++ b/workflows/code_implementation_workflow.py
+@@ -688,7 +688,7 @@ Requirements:
+                 messages=validated_messages,
+                 tools=tools,
+                 max_tokens=max_tokens,
+-                temperature=0.2,
++                # Paper2Frame: no temperature here (the Anthropic SDK in use rejects the argument)
+             )
+         except Exception as e:
+             self.logger.error(f"Anthropic API call failed: {e}")
+diff --git a/workflows/code_implementation_workflow_index.py b/workflows/code_implementation_workflow_index.py
+index 079754d9..856af90b 100644
+--- a/workflows/code_implementation_workflow_index.py
++++ b/workflows/code_implementation_workflow_index.py
+@@ -678,7 +678,7 @@ Requirements:
+                 messages=validated_messages,
+                 tools=tools,
+                 max_tokens=max_tokens,
+-                temperature=0.2,
++                # Paper2Frame: no temperature here (the Anthropic SDK in use rejects the argument)
+             )
+         except Exception as e:
+             self.logger.error(f"Anthropic API call failed: {e}")

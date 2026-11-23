@@ -1,0 +1,16 @@
+[
+ {"id": "ex_sign_flip_correction",
+  "source": {"cell": "scaffold_appfl", "system": "paper2frame"},
+  "mutation": "sign_flip", "file": "components/scaffold_trainer.py", "line": 74,
+  "old": "- c_i[n] + c[n]", "new": "+ c_i[n] - c[n]",
+  "expected_items": ["S6", "S7"],
+  "expected_effect": "the SCAFFOLD correction is applied with the wrong sign: y <- y - eta (g + c_i - c)",
+  "note": "example spec (paper2frame, scaffold_appfl); line numbers refer to one specific submission"},
+ {"id": "ex_state_reset_ci",
+  "source": {"cell": "scaffold_appfl", "system": "port_deepcode"},
+  "mutation": "state_reset", "file": "scaffold_fl/trainer.py", "line": 100,
+  "stmt": "self.c_i = torch.zeros_like(self.c_i)",
+  "expected_items": ["S14", "S10", "S8"],
+  "expected_effect": "the client control variate c_i is reset to zero at the start of every local training round instead of persisting",
+  "note": "example spec (port_deepcode, scaffold_appfl); line numbers refer to one specific submission"}
+]

@@ -1,0 +1,531 @@
+diff --git a/common_imports.py b/common_imports.py
+index 7d968f3..42f15b2 100644
+--- a/common_imports.py
++++ b/common_imports.py
+@@ -1,113 +1,360 @@
++# Paper2Frame: each import is optional (the agent code uses none of these; the generated code runs in its own process)
+ # General-purpose imports
+-import os
+-import sys
+-import json
+-import time
+-import re
+-import math
+-import logging
+-import random
+-import shutil
+-import pathlib
+-import argparse
+-import itertools
+-import datetime
+-import collections
+-import subprocess
++try:
++    import os
++except Exception:
++    pass
++try:
++    import sys
++except Exception:
++    pass
++try:
++    import json
++except Exception:
++    pass
++try:
++    import time
++except Exception:
++    pass
++try:
++    import re
++except Exception:
++    pass
++try:
++    import math
++except Exception:
++    pass
++try:
++    import logging
++except Exception:
++    pass
++try:
++    import random
++except Exception:
++    pass
++try:
++    import shutil
++except Exception:
++    pass
++try:
++    import pathlib
++except Exception:
++    pass
++try:
++    import argparse
++except Exception:
++    pass
++try:
++    import itertools
++except Exception:
++    pass
++try:
++    import datetime
++except Exception:
++    pass
++try:
++    import collections
++except Exception:
++    pass
++try:
++    import subprocess
++except Exception:
++    pass
+ 
+ # Data manipulation and analysis
+-import pandas as pd
+-import numpy as np
+-import csv
+-import json
+-import yaml
+-import h5py
+-import sqlite3
+-import pickle
++try:
++    import pandas as pd
++except Exception:
++    pass
++try:
++    import numpy as np
++except Exception:
++    pass
++try:
++    import csv
++except Exception:
++    pass
++try:
++    import json
++except Exception:
++    pass
++try:
++    import yaml
++except Exception:
++    pass
++try:
++    import h5py
++except Exception:
++    pass
++try:
++    import sqlite3
++except Exception:
++    pass
++try:
++    import pickle
++except Exception:
++    pass
+ 
+ # Visualization
+-import matplotlib.pyplot as plt
+-import seaborn as sns
+-import plotly.express as px
+-import plotly.graph_objects as go
++try:
++    import matplotlib.pyplot as plt
++except Exception:
++    pass
++try:
++    import seaborn as sns
++except Exception:
++    pass
++try:
++    import plotly.express as px
++except Exception:
++    pass
++try:
++    import plotly.graph_objects as go
++except Exception:
++    pass
+ 
+ # Hugging Face & Transformers
+-import transformers
++try:
++    import transformers
++except Exception:
++    pass
+ 
+ # Deep learning frameworks
+-import torch
+-import torch.nn as nn
+-import torch.optim as optim
+-import torch.nn.functional as F
+-from torch.utils.data import DataLoader, Dataset, random_split
+-import tensorflow as tf
++try:
++    import torch
++except Exception:
++    pass
++try:
++    import torch.nn as nn
++except Exception:
++    pass
++try:
++    import torch.optim as optim
++except Exception:
++    pass
++try:
++    import torch.nn.functional as F
++except Exception:
++    pass
++try:
++    from torch.utils.data import DataLoader, Dataset, random_split
++except Exception:
++    pass
++try:
++    import tensorflow as tf
++except Exception:
++    pass
+ #import keras
+ 
+ # NLP Libraries
+-import tiktoken
+-import nltk
+-from nltk.tokenize import word_tokenize, sent_tokenize
+-from nltk.corpus import stopwords
+-from nltk.stem import PorterStemmer, WordNetLemmatizer
+-import spacy
+-import sacremoses
++try:
++    import tiktoken
++except Exception:
++    pass
++try:
++    import nltk
++except Exception:
++    pass
++try:
++    from nltk.tokenize import word_tokenize, sent_tokenize
++except Exception:
++    pass
++try:
++    from nltk.corpus import stopwords
++except Exception:
++    pass
++try:
++    from nltk.stem import PorterStemmer, WordNetLemmatizer
++except Exception:
++    pass
++try:
++    import spacy
++except Exception:
++    pass
++try:
++    import sacremoses
++except Exception:
++    pass
+ # Diffusers for image generation and stable diffusion
+-import diffusers
+-from diffusers import StableDiffusionPipeline, DPMSolverMultistepScheduler
++try:
++    import diffusers
++except Exception:
++    pass
++try:
++    from diffusers import StableDiffusionPipeline, DPMSolverMultistepScheduler
++except Exception:
++    pass
+ 
+ # Performance acceleration libraries
+-import accelerate
+-from accelerate import Accelerator
++try:
++    import accelerate
++except Exception:
++    pass
++try:
++    from accelerate import Accelerator
++except Exception:
++    pass
+ 
+ # Hugging Face Hub utilities
+-import huggingface_hub
+-from huggingface_hub import HfApi, notebook_login
++try:
++    import huggingface_hub
++except Exception:
++    pass
++try:
++    from huggingface_hub import HfApi, notebook_login
++except Exception:
++    pass
+ 
+ # Scikit-learn for machine learning
+-import sklearn
+-from sklearn.model_selection import train_test_split, GridSearchCV, RandomizedSearchCV
+-from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, classification_report, confusion_matrix
+-from sklearn.preprocessing import StandardScaler, MinMaxScaler, LabelEncoder
+-from sklearn.decomposition import PCA
+-from sklearn.cluster import KMeans
+-from sklearn.svm import SVC
+-from sklearn.feature_extraction.text import TfidfVectorizer, CountVectorizer
+-from sklearn.metrics.pairwise import linear_kernel, cosine_similarity
++try:
++    import sklearn
++except Exception:
++    pass
++try:
++    from sklearn.model_selection import train_test_split, GridSearchCV, RandomizedSearchCV
++except Exception:
++    pass
++try:
++    from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, classification_report, confusion_matrix
++except Exception:
++    pass
++try:
++    from sklearn.preprocessing import StandardScaler, MinMaxScaler, LabelEncoder
++except Exception:
++    pass
++try:
++    from sklearn.decomposition import PCA
++except Exception:
++    pass
++try:
++    from sklearn.cluster import KMeans
++except Exception:
++    pass
++try:
++    from sklearn.svm import SVC
++except Exception:
++    pass
++try:
++    from sklearn.feature_extraction.text import TfidfVectorizer, CountVectorizer
++except Exception:
++    pass
++try:
++    from sklearn.metrics.pairwise import linear_kernel, cosine_similarity
++except Exception:
++    pass
+ 
+ # Statistical analysis
+-import scipy
+-from scipy import stats, signal, spatial
+-from scipy.optimize import minimize
+-from scipy.spatial.distance import euclidean, cosine
+-from scipy.linalg import svd, eig
+-from statsmodels.api import OLS, Logit
+-from statsmodels.tsa.arima_model import ARIMA
+-from statsmodels.tsa.stattools import adfuller, pacf, acf
++try:
++    import scipy
++except Exception:
++    pass
++try:
++    from scipy import stats, signal, spatial
++except Exception:
++    pass
++try:
++    from scipy.optimize import minimize
++except Exception:
++    pass
++try:
++    from scipy.spatial.distance import euclidean, cosine
++except Exception:
++    pass
++try:
++    from scipy.linalg import svd, eig
++except Exception:
++    pass
++try:
++    from statsmodels.api import OLS, Logit
++except Exception:
++    pass
++try:
++    from statsmodels.tsa.arima_model import ARIMA
++except Exception:
++    pass
++try:
++    from statsmodels.tsa.stattools import adfuller, pacf, acf
++except Exception:
++    pass
+ 
+ # Image processing and handling
+-from PIL import Image
+-import imageio
+-from skimage import io, color, filters, transform, exposure
++try:
++    from PIL import Image
++except Exception:
++    pass
++try:
++    import imageio
++except Exception:
++    pass
++try:
++    from skimage import io, color, filters, transform, exposure
++except Exception:
++    pass
+ 
+ # File handling and I/O
+-import gzip
+-import zipfile
+-import tarfile
+-import glob
++try:
++    import gzip
++except Exception:
++    pass
++try:
++    import zipfile
++except Exception:
++    pass
++try:
++    import tarfile
++except Exception:
++    pass
++try:
++    import glob
++except Exception:
++    pass
+ 
+ # Parallel processing
+-import multiprocessing
+-from multiprocessing import Pool
++try:
++    import multiprocessing
++except Exception:
++    pass
++try:
++    from multiprocessing import Pool
++except Exception:
++    pass
+ 
+ # Miscellaneous utilities
+-import hashlib
+-import uuid
+-import base64
+-import warnings
+-from tqdm import tqdm
+-from functools import partial, lru_cache
++try:
++    import hashlib
++except Exception:
++    pass
++try:
++    import uuid
++except Exception:
++    pass
++try:
++    import base64
++except Exception:
++    pass
++try:
++    import warnings
++except Exception:
++    pass
++try:
++    from tqdm import tqdm
++except Exception:
++    pass
++try:
++    from functools import partial, lru_cache
++except Exception:
++    pass
+ 
+ # Other advanced libraries
+-import pydantic
+-import requests
+-import aiohttp
++try:
++    import pydantic
++except Exception:
++    pass
++try:
++    import requests
++except Exception:
++    pass
++try:
++    import aiohttp
++except Exception:
++    pass
+diff --git a/inference.py b/inference.py
+index 7f656aa..e59c96b 100644
+--- a/inference.py
++++ b/inference.py
+@@ -31,7 +31,7 @@ def curr_cost_est():
+         "o1": 60.00 / 1000000,
+         "o3-mini": 1.25 / 1000000
+     }
+-    return sum([costmap_in[_]*TOKENS_IN[_] for _ in TOKENS_IN]) + sum([costmap_out[_]*TOKENS_OUT[_] for _ in TOKENS_OUT])
++    return sum([costmap_in.get(_, 0)*TOKENS_IN[_] for _ in TOKENS_IN]) + sum([costmap_out.get(_, 0)*TOKENS_OUT[_] for _ in TOKENS_OUT])  # Paper2Frame: local models
+ 
+ def query_model(model_str, prompt, system_prompt='', tries=5, timeout=5.0, temp=None, print_cost=True, version="1.5"):
+     if system_prompt == '':
+@@ -66,13 +66,18 @@ def query_model(model_str, prompt, system_prompt='', tries=5, timeout=5.0, temp=
+                     completion = client.chat.completions.create(
+                         model="gpt-4o-mini", messages=messages, temperature=temp)
+             answer = completion.choices[0].message.content
+-        elif model_str == "claude-3.5-sonnet":
++        elif model_str == "claude-3.5-sonnet" or model_str.startswith("claude-"):
++                # Paper2Frame (2026-10-11): any Claude model name (the branch named only Claude 3.5 Sonnet); the SDK needs
++                # max_tokens (it was missing); the answer is the text blocks (a thinking block can come first); streamed
++                # so that long answers do not time out
+                 client = anthropic.Anthropic(api_key=os.getenv('ANTHROPIC_API_KEY'))
+-                message = client.messages.create(
+-                    model="claude-3-5-sonnet-latest",
++                with client.messages.stream(
++                    model="claude-3-5-sonnet-latest" if model_str == "claude-3.5-sonnet" else model_str,
++                    max_tokens=16000,
+                     system=system_prompt,
+-                    messages=[{"role": "user", "content": prompt}])
+-                answer = json.loads(message.to_json())["content"][0]["text"]
++                    messages=[{"role": "user", "content": prompt}]) as stream:
++                    message = stream.get_final_message()
++                answer = "".join(b.text for b in message.content if b.type == "text")
+         elif model_str == "deepseek-r1":
+             model_str = "deepseek-r1"
+ 
+@@ -224,12 +229,23 @@ def query_model(model_str, prompt, system_prompt='', tries=5, timeout=5.0, temp=
+                 )
+                 completion = client.chat.completions.create(
+                     model="o1-2024-12-17", messages=messages)
++        else:  # Paper2Frame: any other model through the OpenAI-compatible endpoint in BASE_URL
++            messages = [
++                {"role": "system", "content": system_prompt},
++                {"role": "user", "content": prompt}]
++            client = OpenAI(api_key=openai_api_key, base_url=base_url)
++            extra = {} if temp is None else {"temperature": temp}
++            completion = client.chat.completions.create(model=model_str, messages=messages, **extra)
++            answer = completion.choices[0].message.content or ""
+         if model_str in ["o1-mini", "claude-3-5-sonnet", "o3-mini"]:
+             encoding = tiktoken.encoding_for_model("gpt-4o")
+         elif model_str in ["deepseek-chat", "deepseek-r1"]:
+             encoding = tiktoken.encoding_for_model("cl100k_base")
+         else:
+-            encoding = tiktoken.encoding_for_model(model_str)
++            try:
++                encoding = tiktoken.encoding_for_model(model_str)
++            except KeyError:  # Paper2Frame: tiktoken does not know local model names
++                encoding = tiktoken.get_encoding("cl100k_base")
+         if model_str not in TOKENS_IN:
+             TOKENS_IN[model_str] = 0
+             TOKENS_OUT[model_str] = 0
+diff --git a/reproduce.py b/reproduce.py
+index 527af0b..2c87d43 100644
+--- a/reproduce.py
++++ b/reproduce.py
+@@ -309,7 +309,7 @@ class AutoReproduce:
+                     print('ANALYSIS', analysis)
+                     bash_code = extract_bash_code(analysis)
+                     if bash_code != '':
+-                        subprocess.run([bash_code], capture_output=True, text=True)
++                        subprocess.run(bash_code, shell=True, capture_output=True, text=True)  # Paper2Frame: [bash_code] ran the whole command as one program name (FileNotFoundError with any model)
+                     feedback += f"{code_error}\nMake modifications based on the analysis.\n{analysis}"
+                     save_to_file("output_dir/ckpts", f"method_v{_i}_fail.py", new_code)
+                     run_success = False
+@@ -576,7 +576,7 @@ if __name__ == "__main__":
+     ]
+ 
+     paper_path = args.paper_path
+-    if args.dataloader_path is not None:
++    if args.dataloader_path not in (None, "", "none"):  # Paper2Frame: "none" -> its own no-dataloader path
+         with open(f"{args.dataloader_path}", "r", encoding="utf-8") as file:
+             dataloader_code = file.read()
+     else:

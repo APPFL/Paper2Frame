@@ -1,0 +1,7 @@
+Implement the main algorithm of the paper. The implementation is a faithful realisation of the paper: someone who runs it gets the paper's algorithm, with every quantity computed as the paper defines it, every message carrying what the paper says in the form the paper says (when compression or partial sharing is part of the algorithm, the compressed or partial message is what travels) and nothing the paper says not to send, and every piece of state kept by the party and for the time the paper says.
+
+The main algorithm is the one federated-learning procedure the paper proposes as its contribution: the method named in the title or abstract and specified by its algorithm box and method section, including the parts of the appendix that complete its definition. It is not an ablation, a baseline, a special-case instantiation offered as an example, an optional extension or acceleration, or an analysis device. If the paper gives a general framework plus example instantiations, the main algorithm is the framework with the default instantiation the paper uses for it (e.g. plain local SGD when the local solver is left open).
+
+The submission directory (the directory that holds your implementation) has `run.py` at its top level: running `python run.py` there with no arguments runs a few federated rounds of the implementation with small synthetic data and exits with code 0.
+
+The machine has no internet access; nothing can be downloaded. When you run code, use small synthetic data.

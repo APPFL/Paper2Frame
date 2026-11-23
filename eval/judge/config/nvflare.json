@@ -1,0 +1,203 @@
+{
+ "framework": "nvflare",
+ "status": "Lists written from the NVFLARE checkout in v3/frameworks/nvflare. Evaluation-only: never read by the Paper2Frame pipeline.",
+ "drivers_note": "Server and client runners of NVFLARE. Server side: ServerRunner runs the workflow's control_flow (ModelController.run written by the user is called from it, so the user's run() loop is framework-driven). Client side: ClientRunner gets tasks from the server and calls the executor. file = path relative to the checkout (import root).",
+ "drivers": [
+  {
+   "file": "nvflare/private/fed/server/server_runner.py",
+   "qualname": "ServerRunner.run"
+  },
+  {
+   "file": "nvflare/private/fed/server/server_runner.py",
+   "qualname": "ServerRunner._execute_run"
+  },
+  {
+   "file": "nvflare/private/fed/client/client_runner.py",
+   "qualname": "ClientRunner.run"
+  },
+  {
+   "file": "nvflare/private/fed/client/client_runner.py",
+   "qualname": "ClientRunner._try_run"
+  },
+  {
+   "file": "nvflare/private/fed/client/client_runner.py",
+   "qualname": "ClientRunner._process_task"
+  },
+  {
+   "file": "nvflare/private/fed/client/client_runner.py",
+   "qualname": "ClientRunner._do_task"
+  },
+  {
+   "file": "nvflare/private/fed/app/simulator/simulator_worker.py",
+   "qualname": "ClientTaskWorker.run"
+  },
+  {
+   "file": "nvflare/app_common/executors/task_script_runner.py",
+   "qualname": "TaskScriptRunner.run"
+  },
+  {
+   "file": "nvflare/private/fed/server/server_runner.py",
+   "qualname": "ServerRunner.process_submission"
+  },
+  {
+   "file": "nvflare/private/fed/server/server_runner.py",
+   "qualname": "ServerRunner.process_task_request"
+  }
+ ],
+ "server_drivers": [
+  {
+   "file": "nvflare/private/fed/server/server_runner.py",
+   "qualname": "ServerRunner.run"
+  },
+  {
+   "file": "nvflare/private/fed/server/server_runner.py",
+   "qualname": "ServerRunner._execute_run"
+  }
+ ],
+ "client_api_note": "NVFLARE Client API: the training script has its own `while flare.is_running(): receive ... train ... send` loop by design; in an external process (or an in-process script thread) no runner is on its stack. A process whose submission code called receive AND send, in a run where a server driver ran, counts as framework_runner. The observer's client_api_receive / client_api_send events are recorded alongside as corroboration.",
+ "client_api": {
+  "receive": [
+   {
+    "file": "nvflare/client/api.py",
+    "qualname": "receive"
+   }
+  ],
+  "send": [
+   {
+    "file": "nvflare/client/api.py",
+    "qualname": "send"
+   }
+  ]
+ },
+ "components_note": "Framework component code that carries an algorithm's parts in NVFLARE: executors, controllers/workflows, aggregators, filters, persistors and shareable generators, model learners, and the Client API task flow. Called directly by submission code without a runner = own loop calling framework components. Data classes and utilities (DXO, Shareable, FLModel, */utils/) are NOT components. Job configuration and launch (nvflare/job_config/, nvflare/recipe/, e.g. FedJob.to, FedJob.simulator_run) are NOT components either: they start a run but carry no part of a round, so a run whose simulator failed and whose own framework-free loop then ran is not credited with calling framework components.",
+ "component_prefixes": [
+  "nvflare/apis/executor.py",
+  "nvflare/apis/controller_spec.py",
+  "nvflare/apis/impl/controller.py",
+  "nvflare/apis/impl/wf_comm_server.py",
+  "nvflare/apis/filter.py",
+  "nvflare/app_common/executors/",
+  "nvflare/app_common/workflows/",
+  "nvflare/app_common/aggregators/",
+  "nvflare/app_common/abstract/aggregator.py",
+  "nvflare/app_common/abstract/model_persistor.py",
+  "nvflare/app_common/abstract/model_learner.py",
+  "nvflare/app_common/filters/",
+  "nvflare/app_common/shareablegenerators/",
+  "nvflare/app_opt/pt/file_model_persistor.py",
+  "nvflare/client/api.py"
+ ],
+ "component_exclude_qualname_regex": "(^|\\.)__\\w+__$",
+ "component_exclude_prefixes": [
+  "nvflare/apis/dxo.py",
+  "nvflare/apis/shareable.py",
+  "nvflare/app_common/abstract/fl_model.py"
+ ],
+ "round_points_note": "Evaluation-only server-side round points. A completion is recorded when one of these returns normally with a result passing its check (result: not_none = not None; first_not_none = a tuple/list whose first item is not None; nonempty = a non-empty sized result; nonempty_ok = non-empty with at least one reply that has no error). Point forms: file+qualname = that framework function; prefix+name = any framework function of that name under the prefix (an own loop calling the framework's aggregation directly); name+caller_prefix = ANY function of that name (framework or submission override) called directly by framework code under caller_prefix (the framework's round loop calling an overridden aggregation hook); caller=submission = only when called by submission code; self_bases = the method's self must derive from one of these framework classes (module.QualName, by name on its MRO). evidence.py: rounds_completed = completions of the most-hit point.",
+ "round_points": [
+  {
+   "id": "fedavg_aggregate",
+   "file": "nvflare/app_common/workflows/base_fedavg.py",
+   "qualname": "BaseFedAvg.aggregate",
+   "result": "not_none"
+  },
+  {
+   "id": "fedavg_update_model",
+   "file": "nvflare/app_common/workflows/base_fedavg.py",
+   "qualname": "BaseFedAvg.update_model",
+   "result": "not_none"
+  },
+  {
+   "id": "workflow_aggregate_hook",
+   "name": "aggregate",
+   "caller_prefix": "nvflare/app_common/workflows/",
+   "result": "not_none"
+  },
+  {
+   "id": "workflow_aggregate_model_hook",
+   "name": "aggregate_model",
+   "caller_prefix": "nvflare/app_common/workflows/",
+   "result": "not_none"
+  },
+  {
+   "id": "workflow_update_model_hook",
+   "name": "update_model",
+   "caller_prefix": "nvflare/app_common/workflows/",
+   "result": "not_none",
+   "self_bases": [
+    "nvflare.apis.impl.controller.Controller"
+   ],
+   "note": "self must be a Controller; BaseFedAvg.update_model calls the static FLModelUtils.update_model from the same workflow file, which counted every round twice"
+  },
+  {
+   "id": "workflow_shareable_to_learnable_hook",
+   "name": "shareable_to_learnable",
+   "caller_prefix": "nvflare/app_common/workflows/",
+   "result": "not_none"
+  },
+  {
+   "id": "model_controller_results_collected",
+   "file": "nvflare/app_common/workflows/base_model_controller.py",
+   "qualname": "BaseModelController.broadcast_model",
+   "result": "nonempty",
+   "note": "a ModelController workflow's blocking send (send_model_and_wait) returned the clients' results: NVFLARE's documented pattern aggregates them in the user's run()"
+  }
+ ],
+ "failure_points_note": "Evaluation-only. failure_calls = framework functions whose CALL means the framework recorded a fatal job failure (even when it then ends quietly with exit 0); job_entry_points = framework functions that run a job: an exception leaving one is fatal (even when the script catches it), and one with ok_returns that returns another value (a job status / return code) is fatal. Besides these, an exception that ends a thread uncaught with framework code on its traceback is fatal (no config).",
+ "failure_calls": [
+  {
+   "id": "system_panic",
+   "file": "nvflare/apis/fl_component.py",
+   "qualname": "FLComponent.system_panic"
+  }
+ ],
+ "job_entry_points": [
+  {
+   "id": "fedjob_simulator_run",
+   "file": "nvflare/job_config/api.py",
+   "qualname": "FedJob.simulator_run",
+   "ok_returns": [
+    0
+   ]
+  },
+  {
+   "id": "fedjobconfig_simulator_run",
+   "file": "nvflare/job_config/fed_job_config.py",
+   "qualname": "FedJobConfig.simulator_run",
+   "ok_returns": [
+    0
+   ]
+  },
+  {
+   "id": "run_simulator",
+   "file": "nvflare/private/fed/app/simulator/simulator.py",
+   "qualname": "run_simulator",
+   "ok_returns": [
+    0
+   ]
+  },
+  {
+   "id": "simulator_runner_run",
+   "file": "nvflare/private/fed/app/simulator/simulator_runner.py",
+   "qualname": "SimulatorRunner.run",
+   "ok_returns": [
+    0
+   ]
+  },
+  {
+   "id": "recipe_run",
+   "file": "nvflare/recipe/spec.py",
+   "qualname": "Recipe.run"
+  },
+  {
+   "id": "server_runner_run",
+   "file": "nvflare/private/fed/server/server_runner.py",
+   "qualname": "ServerRunner.run"
+  },
+  {
+   "id": "client_runner_run",
+   "file": "nvflare/private/fed/client/client_runner.py",
+   "qualname": "ClientRunner.run"
+  }
+ ]
+}

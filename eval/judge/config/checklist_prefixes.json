@@ -1,0 +1,21 @@
+{
+ "_note": "Checklist item id prefixes (make_rubrics.py checklist): one letter per paper. Evaluation data.",
+ "fedprox": "X",
+ "perfedavg": "V",
+ "qffl": "K",
+ "pfedhn": "H",
+ "ditto": "T",
+ "scaffold": "S",
+ "fedcda": "C",
+ "fedpaq": "Q",
+ "fedluar": "L",
+ "fedopt": "O",
+ "fedsps": "W",
+ "fedavgmom": "M",
+ "adaped": "A",
+ "feddyn": "Y",
+ "fednova": "N",
+ "moon": "J",
+ "feddc": "D",
+ "fedexp": "E"
+}

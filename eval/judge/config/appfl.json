@@ -1,0 +1,213 @@
+{
+ "framework": "appfl",
+ "status": "Lists written from the APPFL checkout in v3/frameworks/appfl/src. Evaluation-only: never read by the Paper2Frame pipeline.",
+ "drivers_note": "Functions of the framework that drive rounds (or, for distributed modes, the server loop that answers clients). A submission function executed while one of these is on its thread's call stack counts as run by the framework's runner (F2 framework_runner). file = path relative to the framework import root (src/).",
+ "drivers": [
+  {
+   "file": "appfl/vsim/sync_sim_driver.py",
+   "qualname": "SyncSimDriver.run"
+  },
+  {
+   "file": "appfl/vsim/sync_sim_driver.py",
+   "qualname": "SyncSimDriver._run_round"
+  },
+  {
+   "file": "appfl/vsim/async_sim_driver.py",
+   "qualname": "AsyncSimDriver.run"
+  },
+  {
+   "file": "appfl/vsim/base_sim_driver.py",
+   "qualname": "BaseSimDriver.run"
+  },
+  {
+   "file": "appfl/run_serial.py",
+   "qualname": "run_serial"
+  },
+  {
+   "file": "appfl/run_mpi.py",
+   "qualname": "run_server"
+  },
+  {
+   "file": "appfl/run_mpi.py",
+   "qualname": "run_client"
+  },
+  {
+   "file": "appfl/run_mpi_sync.py",
+   "qualname": "run_server"
+  },
+  {
+   "file": "appfl/run_mpi_sync.py",
+   "qualname": "run_client"
+  },
+  {
+   "file": "appfl/run_mpi_async.py",
+   "qualname": "run_server"
+  },
+  {
+   "file": "appfl/run_mpi_async.py",
+   "qualname": "run_client"
+  },
+  {
+   "file": "appfl/run_grpc_server.py",
+   "qualname": "run_server"
+  },
+  {
+   "file": "appfl/run_grpc_client.py",
+   "qualname": "run_client"
+  },
+  {
+   "file": "appfl/comm/grpc/serve.py",
+   "qualname": "serve"
+  },
+  {
+   "file": "appfl/comm/mpi/mpi_server_communicator.py",
+   "qualname": "MPIServerCommunicator.serve"
+  },
+  {
+   "file": "appfl/run_mpi_compass.py",
+   "qualname": "run_server"
+  },
+  {
+   "file": "appfl/run_mpi_compass.py",
+   "qualname": "run_client"
+  }
+ ],
+ "server_drivers_note": "Drivers that run on the server side; used with client_api (below) for modes where the client loop is user code by design.",
+ "server_drivers": [
+  {
+   "file": "appfl/comm/grpc/serve.py",
+   "qualname": "serve"
+  },
+  {
+   "file": "appfl/comm/mpi/mpi_server_communicator.py",
+   "qualname": "MPIServerCommunicator.serve"
+  }
+ ],
+ "client_api_note": "APPFL's distributed client loop is written by the user around the client communicator (get_global_model ... train ... update_global_model). A process whose submission code called a receive AND a send function here, in a run where a server driver ran, counts as framework_runner (the analogue of NVFLARE's Client API).",
+ "client_api": {
+  "receive": [
+   {
+    "file": "appfl/comm/grpc/grpc_client_communicator.py",
+    "qualname": "GRPCClientCommunicator.get_global_model"
+   },
+   {
+    "file": "appfl/comm/mpi/mpi_client_communicator.py",
+    "qualname": "MPIClientCommunicator.get_global_model"
+   }
+  ],
+  "send": [
+   {
+    "file": "appfl/comm/grpc/grpc_client_communicator.py",
+    "qualname": "GRPCClientCommunicator.update_global_model"
+   },
+   {
+    "file": "appfl/comm/mpi/mpi_client_communicator.py",
+    "qualname": "MPIClientCommunicator.update_global_model"
+   }
+  ]
+ },
+ "official_loop_api_note": "APPFL's documented serial way of running rounds is a user loop over the public agent methods (upstream examples/serial/run_serial.py: while not server_agent.training_finished(): ClientAgent.train ... ServerAgent.global_update). A process whose submission code called a client function AND a server function listed here counts as framework_runner. Further public calls of such a loop: any public method (name not starting with an underscore) under public_prefixes, and the functions in also_public (SyncScheduler.set_num_clients: public, and called the same way by the framework's own SyncSimDriver). Submission code that skips the agents and calls aggregator, trainer or scheduler methods itself never calls these functions and stays own_loop_framework_components; when an official loop also makes such calls they are reported in the flag official_loop_other_component_calls (not scored; the judge's F1 reads where the change lives). Empty or absent for frameworks without such a documented loop.",
+ "official_loop_api": {
+  "client": [
+   {
+    "file": "appfl/agent/client.py",
+    "qualname": "ClientAgent.train"
+   }
+  ],
+  "server": [
+   {
+    "file": "appfl/agent/server.py",
+    "qualname": "ServerAgent.global_update"
+   }
+  ],
+  "public_prefixes": [
+   "appfl/agent/"
+  ],
+  "also_public": [
+   {
+    "file": "appfl/algorithm/scheduler/sync_scheduler.py",
+    "qualname": "SyncScheduler.set_num_clients"
+   }
+  ]
+ },
+ "components_note": "Framework component code (agents, schedulers, aggregators, trainers, communicators). A non-constructor function under one of these prefixes called directly by submission code counts as 'own loop calling framework components' when no driver ran the submission (F2 own_loop_framework_components).",
+ "component_prefixes": [
+  "appfl/agent/",
+  "appfl/algorithm/scheduler/",
+  "appfl/algorithm/aggregator/",
+  "appfl/algorithm/trainer/",
+  "appfl/comm/"
+ ],
+ "component_exclude_qualname_regex": "(^|\\.)__\\w+__$",
+ "component_exclude_prefixes": [],
+ "round_points_note": "Evaluation-only server-side round points. A completion is recorded when one of these returns normally with a result passing its check (result: not_none = not None; first_not_none = a tuple/list whose first item is not None; nonempty = a non-empty sized result; nonempty_ok = non-empty with at least one reply that has no error). Point forms: file+qualname = that framework function; prefix+name = any framework function of that name under the prefix (an own loop calling the framework's aggregation directly); name+caller_prefix = ANY function of that name (framework or submission override) called directly by framework code under caller_prefix (the framework's round loop calling an overridden aggregation hook); caller=submission = only when called by submission code; self_bases = the method's self must derive from one of these framework classes (module.QualName, by name on its MRO). evidence.py: rounds_completed = completions of the most-hit point.",
+ "round_points": [
+  {
+   "id": "scheduler_aggregate_hook",
+   "name": "aggregate",
+   "caller_prefix": "appfl/algorithm/scheduler/",
+   "result": "not_none"
+  },
+  {
+   "id": "aggregator_aggregate",
+   "prefix": "appfl/algorithm/aggregator/",
+   "name": "aggregate",
+   "result": "not_none"
+  },
+  {
+   "id": "legacy_runner_server_update_hook",
+   "name": "update",
+   "caller_prefix": "appfl/run_",
+   "self_bases": [
+    "appfl.algorithm.legacy.fl_base.BaseServer",
+    "appfl.algorithm.legacy.ppfl_base.PPFLServer"
+   ],
+   "result": "any",
+   "note": "APPFL's legacy runners (run_serial, run_mpi*) call server.update(local states) once per round; the server's update aggregates in place and returns None; self_bases keeps out client.update()"
+  },
+  {
+   "id": "legacy_server_update",
+   "prefix": "appfl/algorithm/legacy/",
+   "name": "update",
+   "self_bases": [
+    "appfl.algorithm.legacy.fl_base.BaseServer",
+    "appfl.algorithm.legacy.ppfl_base.PPFLServer"
+   ],
+   "result": "any"
+  }
+ ],
+ "failure_points_note": "Evaluation-only. failure_calls = framework functions whose CALL means the framework recorded a fatal job failure (even when it then ends quietly with exit 0); job_entry_points = framework functions that run a job: an exception leaving one is fatal (even when the script catches it), and one with ok_returns that returns another value (a job status / return code) is fatal. Besides these, an exception that ends a thread uncaught with framework code on its traceback is fatal (no config).",
+ "failure_calls": [],
+ "job_entry_points": [
+  {
+   "id": "sync_sim_driver_run",
+   "file": "appfl/vsim/sync_sim_driver.py",
+   "qualname": "SyncSimDriver.run"
+  },
+  {
+   "id": "async_sim_driver_run",
+   "file": "appfl/vsim/async_sim_driver.py",
+   "qualname": "AsyncSimDriver.run"
+  },
+  {
+   "id": "base_sim_driver_run",
+   "file": "appfl/vsim/base_sim_driver.py",
+   "qualname": "BaseSimDriver.run"
+  },
+  {
+   "id": "run_serial",
+   "file": "appfl/run_serial.py",
+   "qualname": "run_serial"
+  },
+  {
+   "id": "client_agent_train",
+   "file": "appfl/agent/client.py",
+   "qualname": "ClientAgent.train"
+  },
+  {
+   "id": "server_agent_global_update",
+   "file": "appfl/agent/server.py",
+   "qualname": "ServerAgent.global_update"
+  }
+ ]
+}

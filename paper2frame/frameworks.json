@@ -1,0 +1,51 @@
+{
+  "_about": [
+    "The framework registry of the generation pipeline: every framework fact lives here, so that no code names a",
+    "framework. One entry per framework:",
+    "  checkout     the framework checkout, relative to the repository root (read-only for every arm);",
+    "  import_root  the directory the framework is imported from (what goes on PYTHONPATH), relative to the repository root;",
+    "  name         the framework's name in the task text ({framework_name} in baselines/task_statement.md);",
+    "  run_env      environment variables the framework's runtime needs inside the sandboxes (RunPython, eval/eval_run.py",
+    "               and the baselines' sandbox in baselines/run_baseline.py add them to the script's environment; a",
+    "               script can still set its own values).",
+    "PAPER2FRAME_FRAMEWORKS_CONFIG names another file of this form."
+  ],
+  "appfl": {
+    "checkout": "frameworks/appfl",
+    "import_root": "frameworks/appfl/src",
+    "name": "APPFL",
+    "run_env": {}
+  },
+  "nvflare": {
+    "checkout": "frameworks/nvflare",
+    "import_root": "frameworks/nvflare",
+    "name": "NVIDIA FLARE (NVFLARE)",
+    "run_env": {}
+  },
+  "flower": {
+    "checkout": "frameworks/flower",
+    "import_root": "frameworks/flower",
+    "name": "Flower",
+    "run_env": {
+      "RAY_DEFAULT_OBJECT_STORE_MAX_MEMORY_BYTES": "1000000000",
+      "RAY_USAGE_STATS_ENABLED": "0",
+      "FLWR_TELEMETRY_ENABLED": "0",
+      "FLWR_DISABLE_RUNTIME_DEPENDENCY_INSTALLATION": "1",
+      "RAY_OVERRIDE_RESOURCES": "{\"CPU\": 4}"
+    },
+    "_run_env_notes": [
+      "The simulation runs on Ray. With no override Ray sizes its object store at max(10 GB, /dev/shm) and, since the",
+      "sandbox's /dev/shm (2 GiB) is smaller, creates a 10 GB file in its session directory, which the sandbox's 4 GiB",
+      "file-size limit ends with SIGXFSZ (the raylet dies and the simulation hangs). A 1 GB cap puts the object store in",
+      "/dev/shm (Ray spills larger contents to disk). Telemetry and usage reporting are off (the sandbox has no network).",
+      "The deployment path (`flwr run`, which starts a local SuperLink) installs an app's dependencies with `uv sync` from",
+      "PyPI by default; offline that fails (exit code 608) while `flwr run` itself still exits 0, so the SuperLink's own",
+      "switch turns it off (the app then runs in the framework environment).",
+      "RAY_OVERRIDE_RESOURCES {\"CPU\": 4} caps the CPUs Ray schedules on per run (Ray 2.55",
+      "_private/resource_and_label_spec.py: the variable takes precedence over ray.init(num_cpus=...), including a",
+      "script's backend_config init_args); with the simulation's default client resources (2 CPUs per actor) a run holds",
+      "at most 2 actors, with 1 CPU per actor at most 4. Threads inside an actor stay under the sandbox's per-library",
+      "thread settings."
+    ]
+  }
+}

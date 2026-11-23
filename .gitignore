@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+envs/
+frameworks/
+framework_maps*/
+papers_prepared/
+papers_md/
+answer_keys/
+runs*/
+*.harness/
+baselines/envs/
+baselines/tools/
+baselines/logs/
