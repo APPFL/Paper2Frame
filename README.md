@@ -106,3 +106,7 @@ builds the judge map and `eval/judge/drive.py` runs, stages, and grades the gene
   year      = {2027}
 }
 ```
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).
