@@ -1,6 +1,10 @@
 # Paper2Frame
 
-Code for **Paper2Frame: Framework-Conditioned Paper-to-Code Generation with Coding Agents**.
+[![arXiv](https://img.shields.io/badge/arXiv-2612.04688-b31b1b.svg)](https://arxiv.org/abs/2612.04688)
+
+Official implementation of **Paper2Frame: Framework-Conditioned Paper-to-Code Generation with Coding Agents**
+([arXiv:2612.04688](https://arxiv.org/abs/2612.04688)), accepted at the AAAI 2027 Workshop on Agentic Software
+Engineering.
 
 Paper2Frame takes a research paper and the source checkout of an existing framework, and implements the main algorithm
 of the paper on that framework, through the framework's own extension points and runner. The repository also contains
@@ -99,14 +103,17 @@ builds the judge map and `eval/judge/drive.py` runs, stages, and grades the gene
 ## Citation
 
 ```bibtex
-@inproceedings{paper2frame2027,
-  title     = {Paper2Frame: Framework-Conditioned Paper-to-Code Generation with Coding Agents},
-  author    = {Kang, Sungmin and Hahn, Seok-Ju and Tu, Zhengzhong and Kim, Kibaek},
-  booktitle = {AAAI Workshop on Agentic Software Engineering},
-  year      = {2027}
+@misc{kang2026paper2frameframeworkconditionedpapertocodegeneration,
+      title={Paper2Frame: Framework-Conditioned Paper-to-Code Generation with Coding Agents}, 
+      author={Sungmin Kang and Seok-Ju Hahn and Zhengzhong Tu and Kibaek Kim},
+      year={2026},
+      eprint={2612.04688},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2612.04688}, 
 }
 ```
 
 ## License
 
-Apache License 2.0. See [LICENSE](LICENSE).
+MIT License. See [LICENSE](LICENSE).
